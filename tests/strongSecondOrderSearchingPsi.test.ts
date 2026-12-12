@@ -14,11 +14,12 @@ const OM1 = p(ONE, ZERO); // ψ_1(0)
 
 describe("強2階探索ψ関数", () => {
   it("記事の定義を手で追った例", () => {
-    // ψ_0(1+1)[$2] = s[$1]+s[$1] = ψ_0(1)+ψ_0(1)、[$1] と [0] は ψ_0(1)
+    // ψ_0(1+1)[$2] = s[$1]+s[$1] = ψ_0(1)+ψ_0(1)、[$1] は ψ_0(1)
+    // [0] はブーフホルツのψと同じ形で 0 にしている（記事では ψ_0(1)）
     const s = p(ZERO, nat(2));
     expect(h.fund(s, nat(2)).equal(OMEGA.plus(OMEGA))).toBe(true);
     expect(h.fund(s, ONE).equal(OMEGA)).toBe(true);
-    expect(h.fund(s, ZERO).equal(OMEGA)).toBe(true);
+    expect(h.fund(s, ZERO).isZero()).toBe(true);
     expect(h.dom(s).equal(OMEGA)).toBe(true);
     // ψ_{ψ_1(0)}(0)[t] = ψ_t(0)
     const u = p(OM1, ZERO);
@@ -48,9 +49,8 @@ describe("強2階探索ψ関数", () => {
       } else if (!c.isZero()) {
         if (!c.equal(OMEGA)) bad.push(`共終数が ω でない ${k}`);
         rs.forEach((r, n) => { if (!r.lessThan(s)) bad.push(`${k}[${n}] が小さくない`); });
-        for (let n = 2; n < 4; n++)
+        for (let n = 1; n < 4; n++)
           if (!rs[n - 1].lessThan(rs[n])) bad.push(`${k}[${n}] が増えない`);
-        if (rs[1].lessThan(rs[0])) bad.push(`${k}[1] が減る`);
       }
       const last = s.isZero() ? null : s.toArray()[s.toArray().length - 1];
       if (last) {

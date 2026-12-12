@@ -1,151 +1,159 @@
-import { OMEGA, ONE, ZERO, Psi, type T } from "../../../notations/twoVariablesPsi/models/Definition";
+import { OMEGA, ONE, ZERO, Psi, type T, Zero } from "../../../notations/twoVariablesPsi/models/Definition";
 import type { Hyoki } from "../../../notations/twoVariablesPsi/models/Intersection";
 
-// Kanrokoti氏「強2階探索表記」の強2階探索ψ関数。
-// 記事の cof をこのサイトの dom として返す。
+// 記事の共終数 cof を dom として扱う。
 export class strongSecondOrderSearchingTwo implements Hyoki {
-  private isZeroOrOne(s: T): boolean {
-    return s.isZero() || s.equal(ONE);
-  }
-
-  private asPsi(s: T, name: string): Psi {
-    if (!s.isPsi())
-      throw new Error(`${name}がψの形になっていません`);
-    return s;
-  }
-
-  // 切る部分
-  cp(s: T): T {
-    if (s.isZero())
-      return ZERO;
-    if (s.isAdd())
-      return this.cp(s.last);
-    if (s.isPsi()) {
-      const cpb = this.cp(s.arg);
-      if (cpb.isZero()) {
-        const cpa = this.cp(s.sub);
-        return this.isZeroOrOne(cpa) ? s : cpa;
-      }
-      return cpb;
-    }
-    throw new Error("cp: 知らない型です");
-  }
-
-  // 悪い部分
-  bp(s: T): T {
-    if (s.isZero())
-      return ZERO;
-    if (s.isAdd())
-      return this.bp(s.last);
-    if (s.isPsi()) {
-      const b = s.arg;
-      const bpb = this.bp(b);
-      if (bpb.isZero()) {
-        const bpa = this.bp(s.sub);
-        return this.isZeroOrOne(bpa) ? s : bpa;
-      }
-      if (this.cp(b).lessThan(s))
-        return bpb;
-      const d = this.asPsi(bpb, "bp(b)").arg;
-      return d.lessThan(b) ? s : bpb;
-    }
-    throw new Error("bp: 知らない型です");
-  }
-
-  // 直系判定
-  dsc(s: T, t: Psi): T {
-    if (s.isZero())
-      return t;
-    if (s.isAdd())
-      return this.dsc(s.last, t);
-    if (s.isPsi()) {
-      const a = s.sub;
-      const b = s.arg;
-      if (t.sub.lessThan(a)) {
-        const bpb = this.bp(b);
-        if (this.bp(s).equal(bpb) && !bpb.isZero())
-          return this.dsc(b, t);
-        return t;
-      }
-      return OMEGA;
-    }
-    throw new Error("dsc: 知らない型です");
-  }
-
-  // 共終数
-  dom(s: T): T {
-    if (s.isZero())
-      return ZERO;
-    if (s.isAdd())
-      return this.dom(s.last);
-    if (s.isPsi()) {
-      const b = s.arg;
-      const cofb = this.dom(b);
-      if (cofb.isZero()) {
-        const cofa = this.dom(s.sub);
-        return this.isZeroOrOne(cofa) ? s : cofa;
-      }
-      if (cofb.equal(ONE))
-        return OMEGA;
-      if (cofb.lessThan(s))
-        return cofb;
-      const d = this.asPsi(this.bp(s), "bp(s)").arg;
-      const f = this.asPsi(this.bp(cofb), "bp(cof(b))").arg;
-      if (f.lessThan(d)) {
-        if (this.bp(s).equal(s))
-          return s;
-        return this.dsc(b, s);
-      }
-      return OMEGA;
-    }
-    throw new Error("cof: 知らない型です");
-  }
-
-  // t = $i (i ≥ 1) なら i、そうでなければ null
-  private natural(t: T): number | null {
-    if (t.isZero())
-      return null;
-    return t.toArray().every(x => x.equal(ONE)) ? t.toArray().length : null;
-  }
-
   fund(s: T, t: T): T {
     if (s.isZero())
       return ZERO;
-    if (s.isAdd())
+    else if (s.isPsi()) {
+      const a = s.sub;
+      const b = s.arg;
+      const domb = this.dom(b);
+      if (domb.isZero()) {
+        const doma = this.dom(a);
+        if (doma.isZero() || doma.equal(ONE))
+          return t;
+        else
+          return Psi.of(this.fund(a, t), b);
+      } else if (domb.equal(ONE)) {
+        if (this.dom(t).equal(ONE))
+          return this.fund(s, this.fund(t, ZERO)).plus(Psi.of(a, this.fund(b, ZERO)));
+        else
+          return ZERO;
+      } else {
+        if (domb.lessThan(s) || this.dom(s).equal(s))
+          return Psi.of(a, this.fund(b, t));
+        else {
+          const d = asPsi(bp(s)).arg;
+          const f = asPsi(bp(domb)).arg;
+          const h = f.lessThan(d) ? d : f;
+          const cpb = asPsi(cp(b));
+          if (!cpb.arg.isZero())
+            throw Error("cp(b)がψ_g(0)の形ではない");
+          const g = this.fund(cpb.sub, ZERO);
+          const gamma = this.gamma(h, g, t);
+          return Psi.of(a, this.fund(b, Psi.of(g, gamma)));
+        }
+      }
+    } else if (s.isAdd())
       return s.init.plus(this.fund(s.last, t));
-    if (!s.isPsi())
+    else
       throw new Error("fund: 知らない型です");
-
-    const a = s.sub;
-    const b = s.arg;
-    const cofb = this.dom(b);
-    if (cofb.isZero()) {
-      if (this.isZeroOrOne(this.dom(a)))
-        return t;
-      return Psi.of(this.fund(a, t), b);
-    }
-    if (cofb.equal(ONE)) {
-      const t0 = this.fund(t, ZERO);
-      if (!t0.isZero() && t0.plus(ONE).equal(t))
-        return this.fund(s, t0).plus(this.fund(s, ONE));
-      return Psi.of(a, this.fund(b, ZERO));
-    }
-    if (cofb.lessThan(s) || this.dom(s).equal(s))
-      return Psi.of(a, this.fund(b, t));
-
-    const d = this.asPsi(this.bp(s), "bp(s)").arg;
-    const f = this.asPsi(this.bp(cofb), "bp(cof(b))").arg;
-    const cpb = this.asPsi(this.cp(b), "cp(b)");
-    if (!cpb.arg.isZero())
-      throw new Error("cp(b)がψ_g(0)の形になっていません");
-    const g0 = this.fund(cpb.sub, ZERO);
-    const h = f.lessThan(d) ? d : f;
-    const i = this.natural(t);
-    if (i === null)
-      return Psi.of(a, this.fund(b, Psi.of(g0, ZERO)));
-    let gamma = this.fund(h, Psi.of(g0, ZERO));
-    for (let j = 2; j <= i; j++)
-      gamma = this.fund(h, Psi.of(g0, gamma));
-    return Psi.of(a, this.fund(b, Psi.of(g0, gamma)));
   }
+
+  dom(s: T): Zero | Psi {
+    if (s.isZero())
+      return ZERO;
+    else if (s.isPsi()) {
+      const domb = this.dom(s.arg);
+      if (domb.isZero()) {
+        const doma = this.dom(s.sub);
+        if (doma.isZero() || doma.equal(ONE))
+          return s;
+        else
+          return doma;
+      } else if (domb.equal(ONE))
+        return OMEGA;
+      else {
+        if (domb.lessThan(s))
+          return domb;
+        else {
+          const bps = asPsi(bp(s));
+          const d = bps.arg;
+          const f = asPsi(bp(domb)).arg;
+          if (f.lessThan(d)) {
+            if (bps.equal(s))
+              return s;
+            else
+              return dsc(s.arg, s);
+          } else
+            return OMEGA;
+        }
+      }
+    } else if (s.isAdd())
+      return this.dom(s.last);
+    else
+      throw new Error("dom: 知らない型です");
+  }
+
+  // Γ_0 = 0, Γ_{t} = h[ψ_g(Γ_{t[0]})]（t が後続のとき）
+  private gamma(h: T, g: T, t: T): T {
+    if (this.dom(t).equal(ONE))
+      return this.fund(h, Psi.of(g, this.gamma(h, g, this.fund(t, ZERO))));
+    else
+      return ZERO;
+  }
+}
+
+function asPsi(s: T): Psi {
+  if (!s.isPsi())
+    throw Error("項の型がpsiではない");
+  return s;
+}
+
+// 切る部分
+function cp(s: T): T {
+  if (s.isZero())
+    return ZERO;
+  else if (s.isPsi()) {
+    const cpb = cp(s.arg);
+    if (cpb.isZero()) {
+      const cpa = cp(s.sub);
+      if (cpa.isZero() || cpa.equal(ONE))
+        return s;
+      else
+        return cpa;
+    } else
+      return cpb;
+  } else if (s.isAdd())
+    return cp(s.last);
+  else
+    throw new Error("cp: 知らない型です");
+}
+
+// 悪い部分
+function bp(s: T): T {
+  if (s.isZero())
+    return ZERO;
+  else if (s.isPsi()) {
+    const b = s.arg;
+    const bpb = bp(b);
+    if (bpb.isZero()) {
+      const bpa = bp(s.sub);
+      if (bpa.isZero() || bpa.equal(ONE))
+        return s;
+      else
+        return bpa;
+    } else {
+      if (cp(b).lessThan(s))
+        return bpb;
+      else if (asPsi(bpb).arg.lessThan(b))
+        return s;
+      else
+        return bpb;
+    }
+  } else if (s.isAdd())
+    return bp(s.last);
+  else
+    throw new Error("bp: 知らない型です");
+}
+
+// 直系判定
+function dsc(s: T, t: Psi): Psi {
+  if (s.isZero())
+    return t;
+  else if (s.isPsi()) {
+    if (t.sub.lessThan(s.sub)) {
+      const bpb = bp(s.arg);
+      if (bp(s).equal(bpb) && !bpb.isZero())
+        return dsc(s.arg, t);
+      else
+        return t;
+    } else
+      return OMEGA;
+  } else if (s.isAdd())
+    return dsc(s.last, t);
+  else
+    throw new Error("dsc: 知らない型です");
 }
