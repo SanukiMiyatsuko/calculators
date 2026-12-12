@@ -69,10 +69,13 @@ const unicodeToKatexMap: Record<string, string> = {
 };
 
 export function toKatex(s: string, head: string): string {
-  const str = s
+  // 頭の文字は正規表現として扱わず、KaTeX の命令に変えた後の文字列も書き換えないよう、先に切り分ける
+  const convert = (part: string): string => part
     .split('')
     .map(char => unicodeToKatexMap[char] ?? char)
-    .join('')
-    .replace(new RegExp(head,"g"), `\\text{${head}}`);
-  return str;
+    .join('');
+  if (head === "")
+    return convert(s);
+  const headKatex = unicodeToKatexMap[head] ?? `\\text{${head}}`;
+  return s.split(head).map(convert).join(headKatex);
 }

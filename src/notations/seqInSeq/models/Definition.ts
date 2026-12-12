@@ -84,7 +84,10 @@ abstract class Sequence {
     return this._arr.find(f);
   }
   findLast(f: (element: Seq, index: number) => boolean): Seq | undefined {
-    return [...this._arr].reverse().find(f);
+    for (let i = this.length - 1; i >= 0; i--)
+      if (f(this._arr[i], i))
+        return this._arr[i];
+    return undefined;
   }
   filter(f: (element: Seq, index: number) => boolean): Seq {
     return arrToSeq(this._arr.filter(f));
@@ -224,11 +227,14 @@ class Cons extends Sequence {
   lessThan(other: Seq): boolean {
     if (other.isNil())
       return false;
-    const neq = (x: Seq, i: number): boolean => !x.equal(other.elem(i))
-    const diff = this.find(neq);
-    const idx = this.findIdx(neq);
-    if (diff !== undefined)
-      return diff.lessThan(other.elem(idx));
+    // 相手が自分の前半部分のときに範囲外を読まないよう、短いほうの長さまで比べる
+    const n = Math.min(this.length, other.length);
+    for (let i = 0; i < n; i++) {
+      const x = this.elem(i);
+      const y = other.elem(i);
+      if (!x.equal(y))
+        return x.lessThan(y);
+    }
     return this.length < other.length;
   }
 

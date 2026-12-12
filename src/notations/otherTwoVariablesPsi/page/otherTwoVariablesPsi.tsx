@@ -81,8 +81,8 @@ const Page = ({
     setOutputError("");
     try {
       if (!inputA) throw new Error(`Aを入力してください`);
-      const px = new Parser(inputA).parseTerm();
-      const py = inputB ? new Parser(inputB).parseTerm() : null;
+      const px = new Parser(inputA).parse();
+      const py = inputB ? new Parser(inputB).parse() : null;
       const x = abbreviateAndKatex(px);
       const y = py ? abbreviateAndKatex(py) : null;
       const z = inputC ? parseInt(inputC) : null;

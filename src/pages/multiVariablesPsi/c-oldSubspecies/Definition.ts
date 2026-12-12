@@ -29,18 +29,19 @@ export class oldSubspeciesMulti implements Hyoki {
         if (i_0 >= j_0) {
           return s.replace(i_0, this.fund(s.elem(i_0), t));
         } else {
-          if (this.dom(t).equal(ONE)) {
+          // t が 0 のときも Ω 型の項に 0 を入れて潰す（Subsp と元記事の定義どおり）
+          const Gamma = (() => {
+            if (!this.dom(t).equal(ONE))
+              return ZERO;
             const p = this.fund(s, this.fund(t, ZERO));
             if (!p.isPsi())
               throw Error("なんでだよ");
-            const Gamma = p.elem(i_0);
-            const beta = domi_0
-              .replace(j_0, this.fund(domi_0.elem(j_0), ZERO))
-              .replace(j_0 - 1, Gamma);
-            return s.replace(i_0, this.fund(s.elem(i_0), beta));
-          } else {
-            return s.replace(i_0, this.fund(s.elem(i_0), ZERO));
-          }
+            return p.elem(i_0);
+          })();
+          const beta = domi_0
+            .replace(j_0, this.fund(domi_0.elem(j_0), ZERO))
+            .replace(j_0 - 1, Gamma);
+          return s.replace(i_0, this.fund(s.elem(i_0), beta));
         }
       }
     } else if (s.isAdd()) {

@@ -58,7 +58,9 @@ const Page = ({
         } case "expand": {
           if (!inputC)
             throw new Error("Cを入力してください");
-          const y = parseInt(inputC);
+          if (!/^\d+$/.test(inputC.trim()))
+            throw new Error("Cには0以上の整数を入力してください");
+          const y = parseInt(inputC, 10);
           const output = hyoki.expand(listx, y);
           const badroot = output.badroot;
           const badpart = output.badpart?.arr;
@@ -66,7 +68,7 @@ const Page = ({
           const resultStr = `[${result.map(x => x.toString()).join(",")}]`;
           setPrintInput(`expand(${strx}, ${y})`);
           setPrintInputKatex(`\\text{expand}(${strx}, ${y})`);
-          setPrintBadroot(badroot ? badroot.toString() : "");
+          setPrintBadroot(badroot !== null ? badroot.toString() : "");
           setPrintBadpart(badpart ? `[${badpart.map(x => x.toString()).join(",")}]` : "");
           setPrintOutput(resultStr);
           setPrintOutputKatex(resultStr);

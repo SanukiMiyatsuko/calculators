@@ -36,23 +36,25 @@ function expand(s: Sequence, t: number): Result {
       return s.lastIdx;
     return sp(p(x - 1));
   }
-  const pbp = (() => {
+  // pbp は p(i) の値、prev はその一つ前の p(i-1) の値
+  const [pbp, prev] = ((): [number, number] => {
     let i = 1;
     let pre = p(i - 1);
     let cur = p(i);
     while (cur > -1) {
       if (s.slice(cur + 1).lex(s.slice(pre + 1)))
-        return cur;
+        return [cur, pre];
       i++;
       pre = cur;
       cur = p(i);
     }
-    return cur;
+    return [cur, pre];
   })();
+  // 元記事どおり、S[p(pbp-1)+1..] と比べる
   const br = (() => {
     let i = pbp + 1;
     while (i < s.lastIdx) {
-      if (!s.slice(i + 1).lex(s.slice(pbp + 1)))
+      if (!s.slice(i + 1).lex(s.slice(prev + 1)))
         break;
       i++;
     }

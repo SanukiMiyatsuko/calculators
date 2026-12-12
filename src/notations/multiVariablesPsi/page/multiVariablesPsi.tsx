@@ -95,8 +95,8 @@ const Page = ({
     setOutputError("");
     try {
       if (!inputA) throw new Error(`Aを入力してください`);
-      const simpX = new Parser(inputA).parseTerm().simpAll();
-      const simpY = inputB ? new Parser(inputB).parseTerm().simpAll() : null;
+      const simpX = new Parser(inputA).parse().simpAll();
+      const simpY = inputB ? new Parser(inputB).parse().simpAll() : null;
 
       const lambda = Math.max(simpX.variableLength(), simpY ? simpY.variableLength() : 0);
 

@@ -6,6 +6,10 @@ export class Parser extends ParserInter<Seq> {
     return fromNat(n);
   }
 
+  protected parseMain(): Seq {
+    return this.parseSeq();
+  }
+
   parseSeq(): Seq {
     const ch = this._str[this._pos];
     if (/^\d$/.test(ch))

@@ -12,7 +12,6 @@ export function abbreviate(s: T, head: string, options: Options): string {
   str = str.replace(/p_\{0\}\(0\)/g, "1");
   if (options.abbrOmega)
     str = str.replace(/p_\{0\}\(1\)/g, "ω");
-  console.log(str);
   if (options.abbrLOmega)
     str = str.replace(/p_\{1\}\(0\)/g, "Ω");
   str = str.replace(/(?:1\+)+1/g, match => {
@@ -66,10 +65,13 @@ const unicodeToKatexMap: Record<string, string> = {
 };
 
 export function toKatex(s: string, head: string): string {
-  const str = s
+  // 頭の文字は正規表現として扱わず、KaTeX の命令に変えた後の文字列も書き換えないよう、先に切り分ける
+  const convert = (part: string): string => part
     .split('')
     .map(char => unicodeToKatexMap[char] ?? char)
-    .join('')
-    .replace(new RegExp(head,"g"), `\\text{${head}}`);
-  return str;
+    .join('');
+  if (head === "")
+    return convert(s);
+  const headKatex = unicodeToKatexMap[head] ?? `\\text{${head}}`;
+  return s.split(head).map(convert).join(headKatex);
 }

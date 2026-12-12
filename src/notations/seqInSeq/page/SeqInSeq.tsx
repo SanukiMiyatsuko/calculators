@@ -47,7 +47,7 @@ const Page = ({
     try {
       if (!inputA)
         throw new Error(`Aを入力してください`);
-      const x = new Parser(inputA).parseSeq();
+      const x = new Parser(inputA).parse();
       setInputTermx(x);
       const strx = abbreviate(x, options);
 
@@ -55,7 +55,7 @@ const Page = ({
         case "lessThan": {
           if (!inputB)
             throw new Error(`Bを入力してください`);
-          const y = new Parser(inputB).parseSeq();
+          const y = new Parser(inputB).parse();
           setInputTermy(y);
           const stry = abbreviate(y, options);
           const result = x.lessThan(y);

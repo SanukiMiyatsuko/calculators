@@ -13,6 +13,10 @@ export class Parser extends ParserInter<T> {
     return numterm;
   }
 
+  protected parseMain(): T {
+    return this.parseTerm();
+  }
+
   parseTerm(): T {
     let list: T = ZERO;
     do {

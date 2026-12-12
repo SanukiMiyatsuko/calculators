@@ -52,7 +52,8 @@ export class threePsiCode implements Hyoki {
               if (!p.isPsi())
                 throw Error("なんでだよ");
               const Gamma = p.elem(i_0);
-              const beta = domi_0.replace(j_0, bp(Gamma, sm(domi_0, code)));
+              // 元記事（みずどら/3種類の閉点）どおり b_j[BP(Γ, sm(G))] にする（b_j を置き換えない）
+              const beta = domi_0.replace(j_0, this.fund(domi_0.elem(j_0), bp(Gamma, sm(domi_0, code)), code));
               return s.replace(i_0, this.fund(s.elem(i_0), beta, code));
             } else
               return s.replace(i_0, this.fund(s.elem(i_0), ZERO, code));

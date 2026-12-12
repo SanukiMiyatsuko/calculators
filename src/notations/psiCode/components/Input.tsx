@@ -22,7 +22,7 @@ export const TextInput = ({
         setParseError("");
         return;
       }
-      new Parser(value).parseTerm();
+      new Parser(value).parse();
       setParseError("");
     } catch (error) {
       const msg = error instanceof Error ? error.message : "不明なエラー";

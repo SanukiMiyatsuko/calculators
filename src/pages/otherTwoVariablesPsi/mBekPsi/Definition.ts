@@ -215,7 +215,8 @@ function fundNum(s: T, t: number, M: number): T {
     return replaceTerm(fundNum(s, t - 1, M), BP);
   }
   const base = take(take(GP, i), i);
-  const step = drop(GP, p);
+  // 元記事どおり、i で切った base から p より後ろを取る（M≥3 で効く）
+  const step = drop(base, p);
   if (t <= 0)
     return base;
   return replaceTerm(fundNum(s, t - 1, M), step);
