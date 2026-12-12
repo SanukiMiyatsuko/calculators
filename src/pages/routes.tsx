@@ -22,6 +22,7 @@ import SideWorm from "./sequenceSystem/sideWorm/Page";
 import ExtendedSideWorm from "./extendedSequenceSystem/extendedSideWorm/Page";
 import SecondOrderSearching from "./sequenceSystem/secondOrderSearching/Page";
 import ReSecondOrderSearching from "./sequenceSystem/reSecondOrderSearching/Page";
+import StrongSecondOrderSearching from "./sequenceSystem/strongSecondOrderSearching/Page";
 
 export const routes: { path: string; name: string; element: JSX.Element; }[] =
 [
@@ -48,4 +49,5 @@ export const routes: { path: string; name: string; element: JSX.Element; }[] =
   { path: "/mBeklemishev", name: "M-ベクレミシェフ", element: <MBeklemishev /> },
   { path: "/secondOrderSearching", name: "2階探索数列", element: <SecondOrderSearching /> },
   { path: "/reSecondOrderSearching", name: "2階探索数列（再定式化版）", element: <ReSecondOrderSearching /> },
+  { path: "/strongSecondOrderSearching", name: "強2階探索数列", element: <StrongSecondOrderSearching /> },
 ];
