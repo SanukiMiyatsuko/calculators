@@ -13,7 +13,6 @@ import BuchholzMulti from "./multiVariablesPsi/d-buchholz/Page";
 import GoalTwo from "./twoVariablesPsi/h-goal/Page";
 import BambooTwo from "./twoVariablesPsi/i-bamboo/Page";
 import MushroomTwo from "./twoVariablesPsi/j-mushroom/Page";
-// M-ベクレミシェフψ は表記に欠陥が見つかったため、当面サイトに出さない（ソースは src/pages/otherTwoVariablesPsi/mBekPsi に残す）
 import TwoPsiCode from "./psiCode/twoPsiCode/Page";
 import ThreePsiCode from "./psiCode/threePsiCode/Page";
 import Worm from "./sequenceSystem/worm/Page";
